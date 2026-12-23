@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Browse startups{% endblock %}
+{% block content %}
+<section class="page-wrap">
+  <div class="page-head">
+    <h1>Browse startups</h1>
+    {% if user.is_authenticated %}
+      <a href="{% url 'startup_create' %}" class="btn">+ Add startup</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="filters" id="filter-form">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search startups..." id="search-input">
+    <select name="sector">
+      <option value="">All sectors</option>
+      {% for value, label in sectors %}
+        <option value="{{ value }}" {% if value == sector %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="stage">
+      <option value="">All stages</option>
+      {% for value, label in stages %}
+        <option value="{{ value }}" {% if value == stage %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Search</button>
+    {% if q or sector or stage %}
+      <a href="{% url 'startup_list' %}" class="clear-link">Clear</a>
+    {% endif %}
+  </form>
+
+  <p class="muted">{{ page.paginator.count }} startup{{ page.paginator.count|pluralize }} found</p>
+
+  <div class="card-grid">
+    {% for s in page %}
+      <a href="{{ s.get_absolute_url }}" class="startup-card">
+        <div class="card-top">
+          {% if s.logo %}
+            <img src="{{ s.logo.url }}" alt="" class="avatar avatar-sm">
+          {% else %}
+            <div class="avatar avatar-sm avatar-placeholder">{{ s.name|slice:":1"|upper }}</div>
+          {% endif %}
+          <h3>{{ s.name }}</h3>
+        </div>
+        <p class="muted">{{ s.tagline }}</p>
+        <div class="tags">
+          <span class="tag">{{ s.get_sector_display }}</span>
+          <span class="tag">{{ s.get_stage_display }}</span>
+        </div>
+      </a>
+    {% empty %}
+      <p>No startups match your search.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <div class="pagination">
+      {% if page.has_previous %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">&larr; Previous</a>
+      {% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Next &rarr;</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

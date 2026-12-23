@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other.username }}{% endblock %}
+{% block content %}
+<section class="chat-wrap">
+  <div class="chat-head">
+    <a href="{% url 'conversations' %}" class="clear-link">&larr; All messages</a>
+    <h1><a href="{% url 'profile' other.username %}">{{ other.username }}</a></h1>
+  </div>
+
+  <div id="chat" data-poll-url="{% url 'message_poll' other.username %}" data-last-id="{{ last_id }}">
+    <div id="chat-list" class="chat-list">
+      {% for m in chat %}
+        <div class="bubble {% if m.sender == user %}mine{% else %}theirs{% endif %}">
+          <p>{{ m.body|linebreaksbr }}</p>
+          <span class="bubble-time">{{ m.created_at|date:"M d, H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="muted" id="chat-empty">No messages yet. Say hello!</p>
+      {% endfor %}
+    </div>
+
+    <form method="post" id="message-form" class="chat-form">
+      {% csrf_token %}
+      {{ form.body }}
+      <button type="submit" class="btn">Send</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

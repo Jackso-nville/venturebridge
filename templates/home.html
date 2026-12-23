@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-wrap" id="hero-wrap">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <section class="hero">
+    <h1>Connecting entrepreneurs, businesses and opportunities.</h1>
+    <p>Showcase your startup, find partners, and discover opportunities, all in one place.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'startup_list' %}" class="btn btn-lg btn-accent">Browse startups</a>
+    {% else %}
+      <a href="{% url 'signup' %}" class="btn btn-lg btn-accent">Get started</a>
+    {% endif %}
+  </section>
+</div>
+
+{% if featured %}
+<section class="page-wrap">
+  <div class="page-head">
+    <h2>Latest startups</h2>
+    <a href="{% url 'startup_list' %}" class="clear-link">View all &rarr;</a>
+  </div>
+  <div class="card-grid">
+    {% for s in featured %}
+      <a href="{{ s.get_absolute_url }}" class="startup-card">
+        <div class="card-top">
+          {% if s.logo %}
+            <img src="{{ s.logo.url }}" alt="" class="avatar avatar-sm">
+          {% else %}
+            <div class="avatar avatar-sm avatar-placeholder">{{ s.name|slice:":1"|upper }}</div>
+          {% endif %}
+          <h3>{{ s.name }}</h3>
+        </div>
+        <p class="muted">{{ s.tagline }}</p>
+        <div class="tags">
+          <span class="tag">{{ s.get_sector_display }}</span>
+          <span class="tag">{{ s.get_stage_display }}</span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

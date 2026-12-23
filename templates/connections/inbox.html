@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My network{% endblock %}
+{% block content %}
+<section class="page-wrap">
+  <h1>My network</h1>
+
+  <h2 class="section-title">Requests received</h2>
+  {% for r in received %}
+    <div class="request-row">
+      <div>
+        <a href="{% url 'profile' r.sender.username %}"><strong>{{ r.sender.username }}</strong></a>
+        {% if r.startup %}<span class="muted">about {{ r.startup.name }}</span>{% endif %}
+        <p>{{ r.message|linebreaksbr }}</p>
+        <span class="muted">{{ r.created_at|timesince }} ago</span>
+      </div>
+      <form method="post" action="{% url 'respond_request' r.pk %}" class="request-actions">
+        {% csrf_token %}
+        <button type="submit" name="action" value="accept" class="btn">Accept</button>
+        <button type="submit" name="action" value="decline" class="btn btn-danger">Decline</button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="muted">No pending requests.</p>
+  {% endfor %}
+
+  <h2 class="section-title">Requests sent</h2>
+  {% for r in sent %}
+    <div class="request-row">
+      <div>
+        To <a href="{% url 'profile' r.receiver.username %}"><strong>{{ r.receiver.username }}</strong></a>
+        {% if r.startup %}<span class="muted">about {{ r.startup.name }}</span>{% endif %}
+        <span class="tag">Waiting</span>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">You have no pending requests.</p>
+  {% endfor %}
+
+  <h2 class="section-title">Connections</h2>
+  <div class="card-grid">
+    {% for person in connections %}
+      <a href="{% url 'profile' person.username %}" class="startup-card">
+        <h3>{{ person.username }}</h3>
+        <p class="muted">{{ person.profile.location|default:"" }}</p>
+      </a>
+    {% empty %}
+      <p class="muted">No connections yet. Browse <a href="{% url 'startup_list' %}">startups</a> and reach out.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

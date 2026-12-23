@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="auth-card error-card">
+  <h1>404</h1>
+  <p>We couldn't find that page.</p>
+  <a href="{% url 'home' %}" class="btn">Back to home</a>
+</section>
+{% endblock %}

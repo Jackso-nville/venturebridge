@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="page-wrap">
+  <h1>Messages</h1>
+  {% for item in items %}
+    <a href="{% url 'thread' item.user.username %}" class="request-row convo-row">
+      <div>
+        <strong>{{ item.user.username }}</strong>
+        {% if item.unread %}<span class="badge">{{ item.unread }}</span>{% endif %}
+        <p class="muted">{{ item.last.body|truncatechars:80 }}</p>
+      </div>
+      <span class="muted">{{ item.last.created_at|timesince }} ago</span>
+    </a>
+  {% empty %}
+    <p class="muted">No messages yet. Open a connection's profile from your <a href="{% url 'inbox' %}">network</a> and click Message.</p>
+  {% endfor %}
+</section>
+{% endblock %}

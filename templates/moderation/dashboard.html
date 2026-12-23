@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="page-wrap">
+  <div class="page-head">
+    <h1>Admin dashboard</h1>
+    <a href="/admin/" class="btn">Open Django admin</a>
+  </div>
+
+  <div class="stat-grid">
+    {% for label, value in stats %}
+      <div class="stat-card">
+        <div class="stat-num">{{ value }}</div>
+        <div class="muted">{{ label }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="section-title">Signups, last 14 days</h2>
+  <div class="chart-box">
+    <div class="bars">
+      {% for s in series %}
+        <div class="bar-col" title="{{ s.day|date:'M d' }}: {{ s.n }}">
+          <span class="bar-val">{{ s.n }}</span>
+          <div class="bar" style="height: {{ s.pct }}%"></div>
+          <span class="bar-label">{{ s.day|date:"d" }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <h2 class="section-title">Startups by sector</h2>
+  <div class="chart-box">
+    {% for s in sectors %}
+      <div class="hbar-row">
+        <span class="hbar-name">{{ s.label }}</span>
+        <div class="hbar-track"><div class="hbar-fill" style="width: {{ s.pct }}%"></div></div>
+        <span class="muted">{{ s.n }}</span>
+      </div>
+    {% empty %}
+      <p class="muted">No startups yet.</p>
+    {% endfor %}
+  </div>
+
+  <h2 class="section-title">Open reports</h2>
+  {% for r in reports %}
+    <div class="request-row">
+      <div>
+        <span class="tag tag-closed">{{ r.get_reason_display }}</span>
+        <span class="tag">{{ r.target_type }}</span>
+        {% if r.target %}
+          <a href="{{ r.target.get_absolute_url }}"><strong>{{ r.target }}</strong></a>
+        {% endif %}
+        <p class="muted">Reported by {{ r.reporter.username }}, {{ r.created_at|timesince }} ago</p>
+        {% if r.details %}<p>{{ r.details|linebreaksbr }}</p>{% endif %}
+      </div>
+      <form method="post" action="{% url 'report_action' r.pk %}" class="request-actions">
+        {% csrf_token %}
+        <button type="submit" name="action" value="hide" class="btn btn-danger">Hide listing</button>
+        <button type="submit" name="action" value="dismiss" class="btn">Dismiss</button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="muted">No open reports. 🎉</p>
+  {% endfor %}
+
+  <h2 class="section-title">Newest members</h2>
+  {% for u in recent_users %}
+    <p><a href="{% url 'profile' u.username %}">{{ u.username }}</a>
+       <span class="muted">joined {{ u.date_joined|timesince }} ago</span></p>
+  {% endfor %}
+</section>
+{% endblock %}

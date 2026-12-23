@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Report listing{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Report this listing</h1>
+  <p class="muted">{{ obj }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-block">Send report</button>
+  </form>
+  <p class="auth-alt"><a href="{{ obj.get_absolute_url }}">Cancel</a></p>
+</section>
+{% endblock %}

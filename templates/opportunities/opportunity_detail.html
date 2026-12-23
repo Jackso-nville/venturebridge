@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ opp.title }}{% endblock %}
+{% block content %}
+<section class="profile-card">
+  <div class="tags">
+    <span class="tag tag-kind">{{ opp.get_kind_display }}</span>
+    <span class="tag">{{ opp.get_sector_display }}</span>
+    {% if opp.location %}<span class="tag">{{ opp.location }}</span>{% endif %}
+    {% if not opp.is_active %}<span class="tag tag-closed">Closed</span>{% endif %}
+  </div>
+
+  <h1>{{ opp.title }}</h1>
+
+  <p class="muted">
+    Posted by <a href="{% url 'profile' opp.owner.username %}">{{ opp.owner.username }}</a>
+    {{ opp.created_at|timesince }} ago
+    {% if opp.startup %}&middot; for <a href="{{ opp.startup.get_absolute_url }}">{{ opp.startup.name }}</a>{% endif %}
+  </p>
+
+  {% if opp.amount %}<p><strong>Amount:</strong> {{ opp.amount }}</p>{% endif %}
+  {% if opp.deadline %}<p><strong>Deadline:</strong> {{ opp.deadline|date:"F j, Y" }}</p>{% endif %}
+
+  <p>{{ opp.description|linebreaksbr }}</p>
+
+  {% if user == opp.owner %}
+    <a href="{% url 'opportunity_edit' opp.pk %}" class="btn">Edit</a>
+    <a href="{% url 'opportunity_delete' opp.pk %}" class="btn btn-danger">Delete</a>
+  {% elif not opp.is_active %}
+    <p class="muted">This opportunity is no longer accepting responses.</p>
+  {% elif not user.is_authenticated %}
+    <a href="{% url 'login' %}?next={{ request.path }}" class="btn">Log in to respond</a>
+  {% elif state == "connected" %}
+    <a href="{% url 'thread' opp.owner.username %}" class="btn">Message {{ opp.owner.username }}</a>
+  {% elif state == "none" %}
+    <a href="{% url 'send_request' opp.owner.username %}{% if opp.startup %}?startup={{ opp.startup.pk }}{% endif %}" class="btn">I'm interested</a>
+  {% elif state == "pending_sent" %}
+    <span class="tag">Request sent</span>
+  {% elif state == "pending_received" %}
+    <a href="{% url 'inbox' %}" class="btn">Respond to their request</a>
+  {% endif %}
+
+    {% if opp.is_hidden %}
+    <div class="message message-error">Hidden from the public by moderators.</div>
+  {% endif %}
+  {% if user.is_authenticated and user != opp.owner %}
+    <p class="report-link"><a href="{% url 'report_opportunity' opp.pk %}">Report this listing</a></p>
+  {% endif %}s
+</section>
+{% endblock %}

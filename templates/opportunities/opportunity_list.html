@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+<section class="page-wrap">
+  <div class="page-head">
+    <h1>Opportunities</h1>
+    {% if user.is_authenticated %}
+      <a href="{% url 'opportunity_create' %}" class="btn">+ Post opportunity</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="filters" id="filter-form">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search opportunities..." id="search-input">
+    <select name="kind">
+      <option value="">All types</option>
+      {% for value, label in kinds %}
+        <option value="{{ value }}" {% if value == kind %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="sector">
+      <option value="">All sectors</option>
+      {% for value, label in sectors %}
+        <option value="{{ value }}" {% if value == sector %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">Open only</option>
+      <option value="all" {% if status == "all" %}selected{% endif %}>Include closed</option>
+    </select>
+    <button type="submit" class="btn">Search</button>
+    {% if q or kind or sector or status %}
+      <a href="{% url 'opportunity_list' %}" class="clear-link">Clear</a>
+    {% endif %}
+  </form>
+
+  <p class="muted">{{ page.paginator.count }} opportunit{{ page.paginator.count|pluralize:"y,ies" }} found</p>
+
+  <div class="card-grid">
+    {% for o in page %}
+      <a href="{{ o.get_absolute_url }}" class="startup-card">
+        <div class="tags">
+          <span class="tag tag-kind">{{ o.get_kind_display }}</span>
+          <span class="tag">{{ o.get_sector_display }}</span>
+          {% if not o.is_active %}<span class="tag tag-closed">Closed</span>{% endif %}
+        </div>
+        <h3 class="opp-title">{{ o.title }}</h3>
+        <p class="muted">{{ o.description|truncatechars:110 }}</p>
+        <p class="muted opp-meta">
+          by {{ o.owner.username }}
+          {% if o.amount %}&middot; {{ o.amount }}{% endif %}
+          {% if o.deadline %}&middot; closes {{ o.deadline|date:"M d, Y" }}{% endif %}
+        </p>
+      </a>
+    {% empty %}
+      <p>No opportunities match your search.</p>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <div class="pagination">
+      {% if page.has_previous %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">&larr; Previous</a>
+      {% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+        <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Next &rarr;</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

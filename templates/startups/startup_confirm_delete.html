@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ startup.name }}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Delete {{ startup.name }}?</h1>
+  <p>This can't be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-block btn-danger">Yes, delete</button>
+  </form>
+  <p class="auth-alt"><a href="{% url 'startup_detail' startup.pk %}">Cancel</a></p>
+</section>
+{% endblock %}

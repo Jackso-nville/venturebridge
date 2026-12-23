@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-block">Save</button>
+  </form>
+  <p class="auth-alt"><a href="{% url 'opportunity_list' %}">Cancel</a></p>
+</section>
+{% endblock %}

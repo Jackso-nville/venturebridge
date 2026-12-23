@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+{% block content %}
+<section class="profile-card">
+  <div class="profile-head">
+    {% if profile.avatar %}
+      <img src="{{ profile.avatar.url }}" alt="" class="avatar">
+    {% else %}
+      <div class="avatar avatar-placeholder">{{ profile_user.username|slice:":1"|upper }}</div>
+    {% endif %}
+    <div>
+      <h1>{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+      <p class="muted">@{{ profile_user.username }}
+        {% if profile.location %} · {{ profile.location }}{% endif %}</p>
+    </div>
+  </div>
+
+  {% if profile.bio %}<p>{{ profile.bio|linebreaksbr }}</p>
+  {% else %}<p class="muted">No bio yet.</p>{% endif %}
+
+  {% if profile.skill_list %}
+    <div class="tags">
+      {% for skill in profile.skill_list %}<span class="tag">{{ skill }}</span>{% endfor %}
+    </div>
+  {% endif %}
+
+  {% if profile.website %}
+    <p><a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer">{{ profile.website }}</a></p>
+  {% endif %}
+
+  {% if connection_state == "none" %}
+    <a href="{% url 'send_request' profile_user.username %}" class="btn">Connect</a>
+  {% elif connection_state == "pending_sent" %}
+    <span class="tag">Request sent</span>
+  {% elif connection_state == "pending_received" %}
+    <a href="{% url 'inbox' %}" class="btn">Respond to request</a>
+  {% elif connection_state == "connected" %}
+    <span class="tag">Connected</span>
+    <a href="{% url 'thread' profile_user.username %}" class="btn">Message</a>
+  {% endif %}
+
+  <h2>Startups</h2>
+  {% for s in profile_startups %}
+    <p><a href="{{ s.get_absolute_url }}"><strong>{{ s.name }}</strong></a> <span class="muted">{{ s.tagline }}</span></p>
+  {% empty %}
+    <p class="muted">No startups yet.</p>
+  {% endfor %}
+
+  <h2>Opportunities</h2>
+  {% for o in profile_opportunities %}
+    <p><a href="{{ o.get_absolute_url }}"><strong>{{ o.title }}</strong></a> <span class="muted">{{ o.get_kind_display }}</span></p>
+  {% empty %}
+    <p class="muted">No opportunities posted.</p>
+  {% endfor %}
+
+  {% if user == profile_user %}
+    <a href="{% url 'startup_create' %}" class="btn">+ Add startup</a>
+    <a href="{% url 'profile_edit' %}" class="btn">Edit profile</a>
+  {% endif %}
+</section>
+{% endblock %}
