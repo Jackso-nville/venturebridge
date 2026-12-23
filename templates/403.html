@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<section class="auth-card error-card">
+  <h1>403</h1>
+  <p>You don't have permission to do that.</p>
+  <a href="{% url 'home' %}" class="btn">Back to home</a>
+</section>
+{% endblock %}
